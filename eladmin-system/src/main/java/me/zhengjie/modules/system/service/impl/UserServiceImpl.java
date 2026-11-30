@@ -91,9 +91,7 @@ public class UserServiceImpl implements UserService {
         if (userRepository.findByEmail(resources.getEmail()) != null) {
             throw new EntityExistException(User.class, "email", resources.getEmail());
         }
-        if (userRepository.findByPhone(resources.getPhone()) != null) {
-            throw new EntityExistException(User.class, "phone", resources.getPhone());
-        }
+        resources.setPhone(validatePhone(resources.getPhone(), null));
         resources.setIsAdmin(false);
         userRepository.save(resources);
     }
@@ -105,16 +103,13 @@ public class UserServiceImpl implements UserService {
         ValidationUtil.isNull(user.getId(), "User", "id", resources.getId());
         User user1 = userRepository.findByUsername(resources.getUsername());
         User user2 = userRepository.findByEmail(resources.getEmail());
-        User user3 = userRepository.findByPhone(resources.getPhone());
         if (user1 != null && !user.getId().equals(user1.getId())) {
             throw new EntityExistException(User.class, "username", resources.getUsername());
         }
         if (user2 != null && !user.getId().equals(user2.getId())) {
             throw new EntityExistException(User.class, "email", resources.getEmail());
         }
-        if (user3 != null && !user.getId().equals(user3.getId())) {
-            throw new EntityExistException(User.class, "phone", resources.getPhone());
-        }
+        String phone = validatePhone(resources.getPhone(), user.getId());
         // 如果用户的角色改变
         if (!resources.getRoles().equals(user.getRoles())) {
             redisUtils.del(CacheKey.DATA_USER + resources.getId());
@@ -136,7 +131,7 @@ public class UserServiceImpl implements UserService {
         user.setRoles(resources.getRoles());
         user.setDept(resources.getDept());
         user.setJobs(resources.getJobs());
-        user.setPhone(resources.getPhone());
+        user.setPhone(phone);
         user.setNickName(resources.getNickName());
         user.setGender(resources.getGender());
         userRepository.save(user);
@@ -148,16 +143,25 @@ public class UserServiceImpl implements UserService {
     @Transactional(rollbackFor = Exception.class)
     public void updateCenter(User resources) {
         User user = userRepository.findById(resources.getId()).orElseGet(User::new);
-        User user1 = userRepository.findByPhone(resources.getPhone());
-        if (user1 != null && !user.getId().equals(user1.getId())) {
-            throw new EntityExistException(User.class, "phone", resources.getPhone());
-        }
+        String phone = validatePhone(resources.getPhone(), user.getId());
         user.setNickName(resources.getNickName());
-        user.setPhone(resources.getPhone());
+        user.setPhone(phone);
         user.setGender(resources.getGender());
         userRepository.save(user);
         // 清理缓存
         delCaches(user.getId(), user.getUsername());
+    }
+
+    private String validatePhone(String value, Long userId) {
+        String phone = StringUtils.stripToNull(value);
+        if (phone == null) {
+            return null;
+        }
+        User existing = userRepository.findByPhone(phone);
+        if (existing != null && !Objects.equals(existing.getId(), userId)) {
+            throw new EntityExistException(User.class, "phone", phone);
+        }
+        return phone;
     }
 
     @Override
@@ -257,8 +261,9 @@ public class UserServiceImpl implements UserService {
             Map<String, Object> map = new LinkedHashMap<>();
             map.put("用户名", userDTO.getUsername());
             map.put("角色", roles);
-            map.put("部门", userDTO.getDept().getName());
-            map.put("岗位", userDTO.getJobs().stream().map(JobSmallDto::getName).collect(Collectors.toList()));
+            map.put("部门", userDTO.getDept() == null ? "" : userDTO.getDept().getName());
+            map.put("岗位", Optional.ofNullable(userDTO.getJobs()).orElseGet(Collections::emptySet)
+                    .stream().map(JobSmallDto::getName).collect(Collectors.toList()));
             map.put("邮箱", userDTO.getEmail());
             map.put("状态", userDTO.getEnabled() ? "启用" : "禁用");
             map.put("手机号码", userDTO.getPhone());

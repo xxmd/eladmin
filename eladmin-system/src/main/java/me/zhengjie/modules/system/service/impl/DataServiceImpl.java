@@ -18,6 +18,7 @@ package me.zhengjie.modules.system.service.impl;
 import cn.hutool.core.collection.CollUtil;
 import lombok.RequiredArgsConstructor;
 import me.zhengjie.modules.system.domain.Dept;
+import me.zhengjie.exception.BadRequestException;
 import me.zhengjie.modules.system.service.DataService;
 import me.zhengjie.modules.system.service.DeptService;
 import me.zhengjie.modules.system.service.RoleService;
@@ -55,6 +56,7 @@ public class DataServiceImpl implements DataService {
         if (CollUtil.isEmpty(ids)) {
             // 用于存储部门id
             Set<Long> deptIds = new HashSet<>();
+            boolean missingOwnDepartment = false;
             // 查询用户角色
             List<RoleSmallDto> roleSet = roleService.findByUsersId(user.getId());
             // 获取对应的部门ID
@@ -62,7 +64,11 @@ public class DataServiceImpl implements DataService {
                 DataScopeEnum dataScopeEnum = DataScopeEnum.find(role.getDataScope());
                 switch (Objects.requireNonNull(dataScopeEnum)) {
                     case THIS_LEVEL:
-                        deptIds.add(user.getDept().getId());
+                        if (user.getDept() == null || user.getDept().getId() == null) {
+                            missingOwnDepartment = true;
+                        } else {
+                            deptIds.add(user.getDept().getId());
+                        }
                         break;
                     case CUSTOMIZE:
                         deptIds.addAll(getCustomize(deptIds, role));
@@ -70,6 +76,10 @@ public class DataServiceImpl implements DataService {
                     default:
                         return new ArrayList<>();
                 }
+            }
+            // 空列表代表不限部门，不能作为缺少本级部门时的结果。
+            if (missingOwnDepartment && deptIds.isEmpty()) {
+                throw new BadRequestException("账号未绑定部门，无法使用本级数据权限");
             }
             ids = new ArrayList<>(deptIds);
             redisUtils.set(key, ids, 1, TimeUnit.DAYS);
