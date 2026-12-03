@@ -5,6 +5,7 @@ import org.springframework.mock.web.MockHttpServletRequest;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Locale;
 
 import static me.zhengjie.utils.StringUtils.getIp;
 import static me.zhengjie.utils.StringUtils.getWeekDay;
@@ -37,12 +38,14 @@ public class StringUtilsTest {
 
     @Test
     public void testGetWeekDay() {
-        SimpleDateFormat simpleDateformat = new SimpleDateFormat("E");
+        SimpleDateFormat simpleDateformat = new SimpleDateFormat("E", Locale.ENGLISH);
         assertEquals(simpleDateformat.format(new Date()), getWeekDay());
     }
 
     @Test
     public void testGetIP() {
-        assertEquals("127.0.0.1", getIp(new MockHttpServletRequest()));
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setRemoteAddr("192.0.2.1");
+        assertEquals("192.0.2.1", getIp(request));
     }
 }

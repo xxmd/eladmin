@@ -39,11 +39,6 @@ public class StringUtils extends org.apache.commons.lang3.StringUtils {
     private static final String UNKNOWN = "unknown";
 
     /**
-     * 注入bean
-     */
-    private final static Ip2regionSearcher IP_SEARCHER = SpringBeanHolder.getBean(Ip2regionSearcher.class);
-
-    /**
      * 驼峰命名法工具
      *
      * @return toCamelCase(" hello_world ") == "helloWorld"
@@ -162,7 +157,7 @@ public class StringUtils extends org.apache.commons.lang3.StringUtils {
      * 根据ip获取详细地址
      */
     public static String getCityInfo(String ip) {
-        IpInfo ipInfo = IP_SEARCHER.memorySearch(ip);
+        IpInfo ipInfo = SpringBeanHolder.getBean(Ip2regionSearcher.class).memorySearch(ip);
         if(ipInfo != null){
             return ipInfo.getAddress();
         }
