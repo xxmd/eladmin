@@ -91,8 +91,7 @@ public class SpringSecurityConfig {
                         "/*.html",
                         "/**/*.html",
                         "/**/*.css",
-                        "/**/*.js",
-                        "/webSocket/**"
+                        "/**/*.js"
                 ).permitAll()
                 // swagger 文档
                 .antMatchers("/swagger-ui.html").permitAll()

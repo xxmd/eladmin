@@ -36,7 +36,7 @@ public interface CacheKey {
      * 菜单
      */
     String MENU_ID = "menu::id:";
-    String MENU_USER = "menu::user:";
+    String MENU_USER = "menu::user:v2:";
 
     /**
      * 角色授权

@@ -40,10 +40,6 @@ BEGIN
 END//
 DELIMITER ;
 
-CALL eladmin_migrate_base_entity_columns('mnt_app');
-CALL eladmin_migrate_base_entity_columns('mnt_database');
-CALL eladmin_migrate_base_entity_columns('mnt_deploy');
-CALL eladmin_migrate_base_entity_columns('mnt_server');
 CALL eladmin_migrate_base_entity_columns('sys_dept');
 CALL eladmin_migrate_base_entity_columns('sys_dict');
 CALL eladmin_migrate_base_entity_columns('sys_dict_detail');
