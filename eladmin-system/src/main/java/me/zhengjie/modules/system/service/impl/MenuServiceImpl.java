@@ -121,6 +121,9 @@ public class MenuServiceImpl implements MenuService {
     @Transactional(rollbackFor = Exception.class)
     public void create(Menu resources) {
         normalizeAndValidateComponentName(resources);
+        if (resources.getCache() == null) {
+            resources.setCache(true);
+        }
         if (Long.valueOf(0L).equals(resources.getPid())) {
             resources.setPid(null);
         }
