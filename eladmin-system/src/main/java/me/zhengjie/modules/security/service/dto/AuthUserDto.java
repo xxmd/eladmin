@@ -15,6 +15,7 @@
  */
 package me.zhengjie.modules.security.service.dto;
 
+import com.alibaba.fastjson2.annotation.JSONField;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Getter;
 import lombok.Setter;
@@ -33,6 +34,7 @@ public class AuthUserDto {
     private String username;
 
     @NotBlank
+    @JSONField(serialize = false)
     @ApiModelProperty(value = "密码")
     private String password;
 
